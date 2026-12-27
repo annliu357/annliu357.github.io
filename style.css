@@ -93,3 +93,4 @@ header{border-bottom:0!important}
 .lotus>g{animation:rock 6s ease-in-out infinite}
 @keyframes rock{0%,100%{transform:translate(-3px,-1px)}50%{transform:translate(3px,1.5px)}}
 @media (prefers-reduced-motion:reduce){.lotus>g{animation:none}}
+.words .sub{margin-top:6px;font-size:20px;font-weight:600;line-height:1.35;text-wrap:balance}
