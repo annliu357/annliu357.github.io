@@ -46,9 +46,9 @@ class Scroll {
     const tall = small ? 700 * a.k + 235 : Math.max(700 * a.k, H - 56);
     this.hero.style.height = tall + 'px'; a.y = tall - 700 * a.k;
     this.teaSet.style.transform = small ? 'translate(172px, 46px) scale(0.8)' : 'translate(-53px, 22px) scale(0.8)';
-    r.k = this.river.clientWidth / 960;
+    r.k = this.river.clientWidth / 960; r.y = -225 * r.k;
     c.k = small ? Math.max(0.6, w / 640) : Math.max(w / 1640, 0.72); c.x = small ? w / 2 - 890 * c.k : (w - 1640 * c.k) / 2;
-    c.y = small ? 235 : 0; this.contact.style.height = 660 * c.k + c.y + 'px';
+    c.y = small ? 230 : -25 * c.k; this.contact.style.height = 660 * c.k + c.y + 'px';
     this.scenes.forEach((s) => { s.el.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px) scale(' + s.k + ')'; });
     this.menu();
   }
