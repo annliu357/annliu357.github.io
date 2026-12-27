@@ -1,6 +1,6 @@
 # Portfolio
 
-A portfolio painted as a Chinese hanging scroll that unrolls as you scroll down.
+A portfolio painted in ink on rice paper, with a ginkgo tree, cranes and tea.
 
 ## Make changes
 

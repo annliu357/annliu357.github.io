@@ -1,22 +1,21 @@
-// The hanging scroll: unrolling, falling leaves, cranes, tea and steam.
+// The painting: falling leaves, cranes, tea and steam.
 // Words and links are in index.html; you should not need to edit this file.
 class Scroll {
   constructor() {
     const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
     this.still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.t = 0; this.wob = 0; this.open = this.still.matches ? 1 : 0; this.tea = [1, 0]; this.pouring = false; this.state = {};
+    this.t = 0; this.wob = 0; this.tea = [1, 0]; this.pouring = false; this.state = {};
     this.paper = $('.paper'); this.hero = $('.hero'); this.contact = $('.contact'); this.river = $('.river');
-    this.topRoll = $('.roller.top'); this.bottomRoll = $('.roller.bottom'); this.table = $('.table');
     this.tree = $('.tree'); this.teaSet = $('.tea'); this.pot = $('[data-ref=pot]'); this.stream = $('[data-ref=stream]'); this.boat = $('[data-ref=Boat]');
     this.steam = all('[data-steam]'); this.links = all('header nav a');
     this.scenes = all('.scene').map((el) => ({ el, w: +el.dataset.width, h: +el.dataset.height, k: 1, x: 0, y: 0 }));
     this.makeCranes(); this.makeLeaves();
     $('.shake').addEventListener('click', () => this.shake()); this.pot.addEventListener('click', () => this.pour());
     window.addEventListener('resize', () => { this.layout(); this.draw(); });
-    window.addEventListener('scroll', () => { this.rollers(); if (this.still.matches) this.draw(); }, { passive: true });
+    window.addEventListener('scroll', () => { this.menu(); if (this.still.matches) this.draw(); }, { passive: true });
     window.addEventListener('load', () => this.layout());
     ['pointermove', 'pointerdown'].forEach((n) => window.addEventListener(n, (e) => this.breeze(e)));
-    this.still.addEventListener('change', () => { this.open = 1; this.loop = 0; this.run(); });
+    this.still.addEventListener('change', () => { this.loop = 0; this.run(); });
     this.layout(); this.leaves.forEach((l) => this.seed(l, true)); this.draw(); this.run();
   }
   copy(id, home) { const e = document.getElementById(id).content.firstElementChild.cloneNode(true); home.append(e); return e; }
@@ -51,33 +50,27 @@ class Scroll {
     c.k = small ? Math.max(0.6, w / 640) : Math.max(w / 1640, 0.72); c.x = small ? w / 2 - 890 * c.k : (w - 1640 * c.k) / 2;
     c.y = small ? 235 : 0; this.contact.style.height = 660 * c.k + c.y + 'px';
     this.scenes.forEach((s) => { s.el.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px) scale(' + s.k + ')'; });
-    this.rollers();
+    this.menu();
   }
-  // the top roller fills up as the bottom one runs out
-  rollers() {
-    const H = window.innerHeight, max = Math.max(1, document.documentElement.scrollHeight - H), f = Math.max(0, Math.min(1, window.scrollY / max));
-    const o = 1 - Math.pow(1 - this.open, 3), below = (1 - o) * (H - 150);
-    this.topRoll.style.height = 16 + 16 * f + 'px'; this.bottomRoll.style.height = 40 - 20 * f + 'px';
-    this.bottomRoll.style.bottom = below + 'px'; this.table.style.height = below + 'px';
-    const turn = '0 0, 0 ' + (-window.scrollY * 0.5) % 26 + 'px';
-    this.topRoll.firstElementChild.style.backgroundPosition = turn; this.bottomRoll.firstElementChild.style.backgroundPosition = turn;
-    let on = -1;
+  // lights up the section you are in
+  menu() {
+    const H = window.innerHeight, max = Math.max(1, document.documentElement.scrollHeight - H); let on = -1;
     this.links.forEach((a, i) => { if (document.querySelector(a.hash).getBoundingClientRect().top < H * 0.45) on = i; });
-    if (f > 0.985) on = this.links.length - 1;
+    if (window.scrollY / max > 0.985) on = this.links.length - 1;
     this.links.forEach((a, i) => a.classList.toggle('on', i === on));
   }
   view() { const y = window.scrollY - 56; return { top: y, bottom: y + window.innerHeight }; }
   seed(l, first) {
     const v = this.view(), a = this.scenes[0], w = this.paper.clientWidth;
     if (l.tree && v.top < a.y + 400 * a.k) {
-      const y = 90 + Math.random() * 230; l.y = a.y + y * a.k; l.x = a.x + (895 + (Math.random() * 2 - 1) * (60 + (y - 90) * 0.55)) * a.k;
+      const y = 90 + Math.random() * 230; l.y = a.y + y * a.k; l.x = a.x + (905 + (Math.random() * 2 - 1) * (90 + (y - 90) * 0.85)) * a.k;
     } else { l.y = v.top - 40 - Math.random() * 200; l.x = Math.random() * w * 1.15; }
     l.vy = 0.75 + Math.random() * 0.6; l.wind = 0.15 - Math.random() * 1.3; l.px = 0; l.py = 0; l.r = Math.random() * 360; l.rest = 0;
     l.ground = a.y + (555 + Math.random() * 60) * a.k;
     if (first && !l.off) { const n = Math.random() * 300; l.y = Math.min(l.ground - 4, l.y + n * l.vy); l.x += n * l.wind; }
   }
   draw() {
-    this.rollers();
+    this.menu();
     this.tree.style.transform = 'rotate(' + (Math.sin(this.t / 90) * 0.25 + Math.sin(this.wob * 0.55) * this.wob * 0.035) + 'deg)';
     this.boat.style.transform = 'translate(' + (300 + Math.sin(this.t / 420) * 90) + 'px,' + (508 + Math.sin(this.t / 38) * 2.5) + 'px) rotate(' + Math.sin(this.t / 52) * 1.4 + 'deg)';
     this.leaves.forEach((l) => {
@@ -111,7 +104,6 @@ class Scroll {
       if (id !== this.loop) return;
       const dt = last ? Math.min(3, (now - last) / 16.7) : 1; last = now;
       if (this.still.matches) { this.draw(); return; }
-      if (this.open < 1) this.open = Math.min(1, this.open + dt / 100);
       this.t += dt; this.wob = Math.max(0, this.wob - 0.5 * dt);
       const v = this.view();
       this.leaves.forEach((l) => {
