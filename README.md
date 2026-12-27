@@ -1,14 +1,10 @@
 # Portfolio
 
-A portfolio painted as a Chinese handscroll. Drag, scroll or use the arrow keys to unroll it.
+A portfolio painted as a Chinese hanging scroll that unrolls as you scroll down.
 
-## Make it yours
+## Make changes
 
-All the words are in `index.html`. Search for `[` to find every placeholder.
+All the words are in `index.html`. Search for `[` to find the placeholders that are left.
 
-- **Links:** change the `href` next to each project, email, GitHub and LinkedIn placeholder.
-- **Project pictures:** put them in `images/`, then swap the words `Project one` inside the matching `class="window"` box for `<img src="images/project-one.jpg" alt="What the picture shows">`.
-
-## Put it online
-
-In this repository, open Settings, then Pages. Under "Build and deployment", choose "Deploy from a branch", pick `main` and `/ (root)`, and save.
+- **Add a project:** copy a whole `<article class="project">` block and change the words, tags, link and picture.
+- **Project pictures:** put them in `images/`. Pictures with the main subject in the middle work best.
