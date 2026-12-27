@@ -1,4 +1,4 @@
-// The painting: falling leaves, cranes, tea and steam.
+// The painting: falling leaves, cranes, tea, steam, wishing ribbons and the wind chime.
 // Words and links are in index.html; you should not need to edit this file.
 class Scroll {
   constructor() {
@@ -9,7 +9,9 @@ class Scroll {
     this.tree = $('.tree'); this.teaSet = $('.tea'); this.pot = $('[data-ref=pot]'); this.stream = $('[data-ref=stream]'); this.boat = $('[data-ref=Boat]');
     this.steam = all('[data-steam]'); this.links = all('header nav a');
     this.scenes = all('.scene').map((el) => ({ el, w: +el.dataset.width, h: +el.dataset.height, k: 1, x: 0, y: 0 }));
-    this.makeCranes(); this.makeLeaves();
+    this.hung = $('.hung'); this.chime = $('.chime'); this.tail = $('[data-ref=tail]'); this.ring = { a: 0, v: 0, b: 0, w: 0 };
+    this.makeCranes(); this.makeLeaves(); this.makeWishes();
+    this.chime.addEventListener('click', () => this.chimes());
     $('.shake').addEventListener('click', () => this.shake()); this.pot.addEventListener('click', () => this.pour());
     window.addEventListener('resize', () => { this.layout(); this.draw(); });
     window.addEventListener('scroll', () => { this.menu(); if (this.still.matches) this.draw(); }, { passive: true });
@@ -36,6 +38,17 @@ class Scroll {
       l.el.setAttribute('width', size); l.el.setAttribute('height', size); l.el.style.color = colours[i % 3]; return l;
     });
   }
+  // red ribbons tied to the branches: x, y, length
+  makeWishes() {
+    const home = document.querySelector('.wishes'), ns = 'http://www.w3.org/2000/svg';
+    const add = (tag, o) => { const e = document.createElementNS(ns, tag); Object.entries(o).forEach(([k, v]) => e.setAttribute(k, v)); home.append(e); return e; };
+    this.wishes = [[118, 338, 74], [176, 345, 92], [232, 352, 70], [462, 322, 84], [528, 306, 66]].map(([x, y, len], i) => {
+      const tails = [1, 0].map((n) => add('path', { fill: n ? '#A3241A' : '#CC3524', stroke: '#5E150A', 'stroke-width': 1.3, 'stroke-linejoin': 'round' }));
+      add('path', { d: `M${x - 6} ${y + 5}C${x - 8} ${y - 4} ${x - 6} ${y - 15} ${x} ${y - 15}S${x + 8} ${y - 4} ${x + 6} ${y + 5}Z`, fill: '#CC3524', stroke: '#5E150A', 'stroke-width': 1.3, 'stroke-linejoin': 'round' });
+      add('path', { d: `M${x - 6.5} ${y + 1}h13v6h-13Z`, fill: '#E0B24A', stroke: '#5E150A', 'stroke-width': 1.2, 'stroke-linejoin': 'round' });
+      return { x, y, len, tails, ph: i * 1.9, a: 0, v: 0 };
+    });
+  }
   // sizes each painting to the window
   layout() {
     const w = this.paper.clientWidth, H = window.innerHeight, small = w < 760;
@@ -54,6 +67,8 @@ class Scroll {
   }
   // lights up the section you are in
   menu() {
+    const shine = Math.round(-window.scrollY * 0.9 + (this.mx || 0) * 0.35);
+    if (shine !== this.shine) { this.shine = shine; document.documentElement.style.setProperty('--sheen', shine + 'px'); }
     const H = window.innerHeight, max = Math.max(1, document.documentElement.scrollHeight - H); let on = -1;
     this.links.forEach((a, i) => { if (document.querySelector(a.hash).getBoundingClientRect().top < H * 0.45) on = i; });
     if (window.scrollY / max > 0.985) on = this.links.length - 1;
@@ -72,6 +87,20 @@ class Scroll {
   draw() {
     this.menu();
     this.tree.style.transform = 'rotate(' + (Math.sin(this.t / 90) * 0.25 + Math.sin(this.wob * 0.55) * this.wob * 0.035) + 'deg)';
+    this.hung.style.transform = this.tree.style.transform;
+    if (window.scrollY < window.innerHeight) {
+      this.wishes.forEach((q) => q.tails.forEach((e, n) => {
+        const L = q.len * (n ? 1 : 0.84), W = 5, left = [], right = [], lean = q.a + (n ? 5 : -5);
+        for (let i = 0; i <= 8; i++) {
+          const u = i / 8, x = q.x + u * lean + Math.sin(this.t / 34 + q.ph + n * 0.9 - u * 3.4) * u * 7, y = q.y + u * L - Math.abs(lean) * u * 0.18, w = W * (0.82 + 0.18 * Math.cos(this.t / 40 + u * 4 + n));
+          left.push((x - w).toFixed(1) + ' ' + y.toFixed(1)); right.unshift((x + w).toFixed(1) + ' ' + y.toFixed(1));
+          if (i === 8) left.push(x.toFixed(1) + ' ' + (y - 7).toFixed(1));
+        }
+        e.setAttribute('d', 'M' + left.join('L') + 'L' + right.join('L') + 'Z');
+      }));
+      this.chime.style.transform = 'rotate(' + (this.ring.a + Math.sin(this.t / 58) * 1.6) + 'deg)';
+      this.tail.style.transform = 'rotate(' + (this.ring.b + Math.sin(this.t / 41 + 1) * 4) + 'deg)';
+    }
     this.boat.style.transform = 'translate(' + (300 + Math.sin(this.t / 420) * 90) + 'px,' + (508 + Math.sin(this.t / 38) * 2.5) + 'px) rotate(' + Math.sin(this.t / 52) * 1.4 + 'deg)';
     this.leaves.forEach((l) => {
       const s = l.rest ? 0 : Math.sin(this.t / 32 + l.ph), flip = l.rest ? 1 : 0.35 + 0.65 * Math.abs(Math.cos(this.t / 46 + l.ph));
@@ -118,6 +147,10 @@ class Scroll {
         if (l.rest > 320 || l.y > v.bottom + 60 || l.y < v.top - 700 || l.x < -60) { if (l.extra) l.off = true; else this.seed(l); }
       });
       this.birds.forEach((b) => this.peck(b, dt));
+      this.wishes.forEach((q) => { q.v = (q.v - q.a * 0.006 * dt) * Math.pow(0.965, dt); q.a += q.v * dt; });
+      const g = this.ring;
+      g.v = (g.v - g.a * 0.012 * dt) * Math.pow(0.975, dt); g.a += g.v * dt;
+      g.w = (g.w - (g.b + g.a) * 0.02 * dt) * Math.pow(0.97, dt); g.b += g.w * dt;
       this.draw(); requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -163,6 +196,9 @@ class Scroll {
       const s = b.sc.el.getBoundingClientRect(), bx = (e.clientX - s.left) / b.sc.k, by = (e.clientY - s.top) / b.sc.k;
       if (Math.hypot(b.x - bx, (b.y + (b.lift || 0) - 62 - by) * 0.8) < 62) this.scare(b, b.x >= bx ? 1 : -1, 0);
     });
+    const h = this.scenes[0], hx = (x - h.x) / h.k - 577, hy = (y - h.y) / h.k - 34, push = Math.max(-1, Math.min(1, mx / 14));
+    this.wishes.forEach((q) => { if (Math.abs(hx - q.x) < 34 && hy > q.y - 10 && hy < q.y + q.len + 14) q.v = Math.max(-3, Math.min(3, q.v + push * 1.3)); });
+    if (Math.abs(hx - 398) < 44 && hy > 340 && hy < 500) { this.ring.v = Math.max(-1.5, Math.min(1.5, this.ring.v - push * 0.4)); this.ring.w = Math.max(-2.5, Math.min(2.5, this.ring.w - push * 0.7)); }
     this.leaves.forEach((l) => {
       const ax = l.x + 12 - x, ay = l.y + 12 - y, r = Math.hypot(ax, ay);
       if (r < 85 && r > 0) { const g = (1 - r / 85) * 2.2; l.px = Math.max(-7, Math.min(7, l.px + (ax / r) * g + mx * 0.05)); l.py = Math.max(-4, l.py + (ay / r) * g * 0.6); }
@@ -170,9 +206,21 @@ class Scroll {
   }
   shake() {
     if (this.still.matches) return;
-    this.wob = 34;
+    this.wob = 34; this.ring.v += 1.2; this.ring.w -= 2; this.wishes.forEach((q, i) => { q.v += i % 2 ? 2 : -2; });
     this.birds.forEach((b, i) => { if (i < 3) this.scare(b, i > 1 ? 1 : -1, i * 9); });
     this.leaves.forEach((l) => { if (l.extra && l.off) { const t = l.tree; l.tree = true; this.seed(l); l.tree = t; l.off = false; l.vy += 0.5; l.wind = Math.random() * 2.4 - 1.2; } });
+  }
+  // a soft glass ting, only when someone taps the chime
+  chimes() {
+    this.ring.v += 1.3; this.ring.w -= 2.6;
+    const Sound = window.AudioContext || window.webkitAudioContext; if (!Sound) return;
+    const c = this.sound = this.sound || new Sound(); c.resume();
+    [0, 0.34, 0.8].forEach((at, n) => [[1, 0.09], [2.76, 0.035], [5.4, 0.012]].forEach(([m, loud]) => {
+      const o = c.createOscillator(), v = c.createGain(), s = c.currentTime + 0.02 + at;
+      o.frequency.value = 2093 * m * (n === 1 ? 1.004 : 1);
+      v.gain.setValueAtTime(0.0001, s); v.gain.exponentialRampToValueAtTime(loud / (n + 1), s + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, s + 1.9 / Math.sqrt(m));
+      o.connect(v).connect(c.destination); o.start(s); o.stop(s + 2);
+    }));
   }
   pour() {
     if (this.pouring) return;
