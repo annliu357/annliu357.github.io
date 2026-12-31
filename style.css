@@ -80,14 +80,14 @@ header{border-bottom:0!important}
 .ribbon{position:absolute;left:0;right:0;top:100%;height:16px;border:solid #2b2010;border-width:1px 0;background-size:1100px 100%,64px}
 .hem{position:relative;z-index:2;height:40px;margin:44px calc(var(--edge)*-1) -44px;border-top:1px solid #2b2010}
 .paper{margin-top:72px!important}
-.project{border:20px solid transparent!important;outline:1px solid #2b2010!important;outline-offset:0!important;box-shadow:inset 0 0 0 1px #2b2010;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,rgba(74,45,8,.62) 0%,rgba(150,104,36,.25) 14%,rgba(255,252,236,.78) 27%,rgba(190,140,60,.2) 40%,rgba(84,52,12,.55) 54%,rgba(255,246,214,.66) 70%,rgba(160,112,42,.2) 84%,rgba(74,45,8,.62) 100%) var(--sheen,0px) 0/1100px 100% border-box,url(images/cloud-silk.webp) 0 0/80px 80px round border-box;background-blend-mode:normal,hard-light,normal}
+.project{border:12px solid transparent!important;outline:1px solid #2b2010!important;outline-offset:0!important;box-shadow:inset 0 0 0 1px #2b2010;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,rgba(74,45,8,.62) 0%,rgba(150,104,36,.25) 14%,rgba(255,252,236,.78) 27%,rgba(190,140,60,.2) 40%,rgba(84,52,12,.55) 54%,rgba(255,246,214,.66) 70%,rgba(160,112,42,.2) 84%,rgba(74,45,8,.62) 100%) var(--sheen,0px) 0/1100px 100% border-box,url(images/cloud-silk.webp) 0 0/48px 48px round border-box;background-blend-mode:normal,hard-light,normal}
 .mark{flex:none;width:54px;height:54px;background-size:260px 100%,78px;background-position:var(--sheen,0px) 0,-3px 1px;-webkit-mask:url(images/leaf-mask.svg) center/contain no-repeat;mask:url(images/leaf-mask.svg) center/contain no-repeat}
 /* the wind chime moves with the tree */
 .hung{position:absolute;left:577px;top:34px;width:656px;height:544px;transform-origin:328px 536px;pointer-events:none;will-change:transform}
 .chime{position:absolute;left:358px;top:338px;width:80px;height:150px;transform-origin:40px 0;pointer-events:auto;touch-action:manipulation}
 .chime svg{display:block;overflow:visible}
 .chime [data-ref=tail]{transform-origin:40px 30px}
-@media (max-width:760px){.project{border-width:15px!important;background-size:auto,1100px 100%,60px 60px}.mark{width:46px;height:46px}}
+@media (max-width:760px){.project{border-width:10px!important;background-size:auto,1100px 100%,40px 40px}.mark{width:46px;height:46px}}
 /* lotuses on the pond, rocking gently on the water */
 .lotus{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.lotus.near{z-index:1}
 .lotus>g{animation:rock 6s ease-in-out infinite}
